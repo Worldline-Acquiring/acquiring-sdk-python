@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Worldline Acquiring Python SDK &#8212; acquiring-sdk-python 4.0.0 documentation</title>
+    <title>Worldline Acquiring Python SDK &#8212; acquiring-sdk-python 4.1.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="_static/documentation_options.js?v=42d1b3bd"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -4086,7 +4086,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dd><p>Bases: <a class="reference internal" href="#worldline.acquiring.sdk.domain.data_object.DataObject" title="worldline.acquiring.sdk.domain.data_object.DataObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataObject</span></code></a></p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.api_action_response_for_refund.ApiActionResponseForRefund.__annotations__">
-<span class="sig-name descname"><span class="pre">__annotations__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'_ApiActionResponseForRefund__additional_response_data':</span> <span class="pre">typing.Optional[worldline.acquiring.sdk.v1.domain.additional_response_data.AdditionalResponseData],</span> <span class="pre">'_ApiActionResponseForRefund__operation_id':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__refund':</span> <span class="pre">typing.Optional[worldline.acquiring.sdk.v1.domain.api_refund_summary_for_response.ApiRefundSummaryForResponse],</span> <span class="pre">'_ApiActionResponseForRefund__responder':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code_category':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code_description':</span> <span class="pre">typing.Optional[str]}</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.api_action_response_for_refund.ApiActionResponseForRefund.__annotations__" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">__annotations__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'_ApiActionResponseForRefund__additional_response_data':</span> <span class="pre">typing.Optional[worldline.acquiring.sdk.v1.domain.additional_response_data.AdditionalResponseData],</span> <span class="pre">'_ApiActionResponseForRefund__authorization_code':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__operation_id':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__refund':</span> <span class="pre">typing.Optional[worldline.acquiring.sdk.v1.domain.api_refund_summary_for_response.ApiRefundSummaryForResponse],</span> <span class="pre">'_ApiActionResponseForRefund__responder':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code_category':</span> <span class="pre">typing.Optional[str],</span> <span class="pre">'_ApiActionResponseForRefund__response_code_description':</span> <span class="pre">typing.Optional[str]}</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.api_action_response_for_refund.ApiActionResponseForRefund.__annotations__" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -4096,6 +4096,15 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <div class="line">Additional response data</div>
 </div>
 <p>Type: <a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.additional_response_data.AdditionalResponseData" title="worldline.acquiring.sdk.v1.domain.additional_response_data.AdditionalResponseData"><code class="xref py py-class docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.v1.domain.additional_response_data.AdditionalResponseData</span></code></a></p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.api_action_response_for_refund.ApiActionResponseForRefund.authorization_code">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">authorization_code</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.api_action_response_for_refund.ApiActionResponseForRefund.authorization_code" title="Link to this definition">¶</a></dt>
+<dd><div class="line-block">
+<div class="line">Authorization approval code</div>
+</div>
+<p>Type: str</p>
 </dd></dl>
 
 <dl class="py method">
@@ -7189,7 +7198,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_case.DisputeCase.dispute_date_time_data">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dispute_date_time_data</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData" title="worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData"><span class="pre">DisputeDateTimeData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_case.DisputeCase.dispute_date_time_data" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">A set of date time fields related to the dispute case. Depending on the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> and <code class="docutils literal notranslate"><span class="pre">disputeStage</span></code> of the dispute, different date time fields are relevant. For example, when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUESTED”, the <code class="docutils literal notranslate"><span class="pre">responseDueDate</span></code> field indicates the deadline to respond to the dispute.</div>
+<div class="line">A set of date time fields related to the dispute case. Depending on the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> and <code class="docutils literal notranslate"><span class="pre">disputeStage</span></code> of the dispute, different date time fields are relevant. For example, when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, the <code class="docutils literal notranslate"><span class="pre">responseDueDate</span></code> field indicates the deadline to respond to the dispute.</div>
 <div class="line"><br /></div>
 <div class="line">The <code class="docutils literal notranslate"><span class="pre">closedDateTime</span></code> field represents the date and time when the dispute was closed. This field is only returned for closed disputes. Disputes that are open too long are automatically closed.</div>
 </div>
@@ -7224,7 +7233,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 </div>
 <ul class="simple">
 <li><p>CREATED (The dispute case includes no dispute relevant information)</p></li>
-<li><p>FRAUD (The dispute case is opened with a fraud report (Issuer cases only))</p></li>
+<li><p>FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use</p></li>
 <li><p>INQUIRY (Pre-dispute phase)</p></li>
 <li><p>DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)</p></li>
 <li><p>PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)</p></li>
@@ -7253,21 +7262,18 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 </li>
 <li><p>For <code class="docutils literal notranslate"><span class="pre">NEEDS_RESPONSE</span></code> dispute status category:</p>
 <ul>
-<li><p>EVIDENCE_REQUESTED (Acquirer request evidence from merchant)</p></li>
+<li><p>EVIDENCE_REQUEST (Acquirer request evidence from merchant)</p></li>
 </ul>
 </li>
 <li><p>For <code class="docutils literal notranslate"><span class="pre">WON</span></code> dispute status category:</p>
 <ul>
-<li><p>ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)</p></li>
-<li><p>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)</p></li>
-<li><p>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)</p></li>
+<li><p>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer’s last response)</p></li>
+<li><p>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)</p></li>
 </ul>
 </li>
 <li><p>For <code class="docutils literal notranslate"><span class="pre">LOST</span></code> dispute status category:</p>
 <ul>
-<li><p>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)</p></li>
-<li><p>UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)</p></li>
-<li><p>ACCEPTED (Acquirer accepted liability)</p></li>
+<li><p>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)</p></li>
 <li><p>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)</p></li>
 </ul>
 </li>
@@ -7289,7 +7295,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <div class="line">Possible values are:</div>
 </div>
 <ul class="simple">
-<li><p>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)</p></li>
+<li><p>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)</p></li>
 <li><p>NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)</p></li>
 <li><p>WON (Dispute case has been won)</p></li>
 <li><p>LOST (Dispute case has been lost)</p></li>
@@ -7316,7 +7322,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_case.DisputeCase.merchant_balance_amount">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">merchant_balance_amount</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData" title="worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData"><span class="pre">SignedAmountData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_case.DisputeCase.merchant_balance_amount" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">Amount with an indicator whether it’s a debit or credit amount.</div>
+<div class="line">Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.</div>
 </div>
 <p>Type: <a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData" title="worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData"><code class="xref py py-class docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData</span></code></a></p>
 </dd></dl>
@@ -7463,7 +7469,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData.closed_date_time">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">closed_date_time</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData.closed_date_time" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator. Only present if the dispute is closed.</div>
+<div class="line">The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator. Only present if the dispute is closed. If a closed dispute is reopened, this field is removed; <code class="docutils literal notranslate"><span class="pre">openedDateTime</span></code> keeps its original value.</div>
 </div>
 <p>Type: str</p>
 </dd></dl>
@@ -7495,7 +7501,9 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData.response_due_date">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">response_due_date</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">date</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_date_time_data.DisputeDateTimeData.response_due_date" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The date when a response to the dispute is due. This field is typically relevant when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUESTED”, to indicate the deadline to respond to the dispute.</div>
+<div class="line">The date when a response to the dispute is due. This field is only relevant when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, to indicate the deadline to respond to the dispute.</div>
+<div class="line"><br /></div>
+<div class="line">You can still respond after this date as long as the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, but the acquirer might not take your response into account. After this date, the acquirer continues without waiting for your response: it either accepts the dispute (<code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> “UNSUCCESSFUL_DEFENSE”, category <code class="docutils literal notranslate"><span class="pre">LOST</span></code>) or continues the dispute (<code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> “REVIEW_BY_ISSUER”, category <code class="docutils literal notranslate"><span class="pre">IN_PROGRESS</span></code>).</div>
 </div>
 <p>Type: date</p>
 </dd></dl>
@@ -7520,8 +7528,14 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_document.DisputeDocument.document_id">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">document_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_document.DisputeDocument.document_id" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The unique identifier of a document submitted as evidence for the dispute case, if applicable.</div>
+<div class="line">The identifier of a document related to the dispute case.</div>
+<div class="line"><br /></div>
+<div class="line">The identifier changes once the document is linked to a dispute:</div>
 </div>
+<ul class="simple">
+<li><p>When you upload a document, we return a temporary identifier. Use it only in the <code class="docutils literal notranslate"><span class="pre">documentIds</span></code> of <a class="reference external" href="#operation/submitEvidence">Submit Evidence</a>.</p></li>
+<li><p>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute’s entries and is the one you use with <a class="reference external" href="#operation/getDisputeDocument">Retrieve Dispute Document</a>. The temporary identifier can no longer be used.</p></li>
+</ul>
 <p>Type: str</p>
 </dd></dl>
 
@@ -7576,8 +7590,14 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_document_id_item.DisputeDocumentIdItem.document_id">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">document_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_document_id_item.DisputeDocumentIdItem.document_id" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The unique identifier of a document submitted as evidence for the dispute case, if applicable.</div>
+<div class="line">The identifier of a document related to the dispute case.</div>
+<div class="line"><br /></div>
+<div class="line">The identifier changes once the document is linked to a dispute:</div>
 </div>
+<ul class="simple">
+<li><p>When you upload a document, we return a temporary identifier. Use it only in the <code class="docutils literal notranslate"><span class="pre">documentIds</span></code> of <a class="reference external" href="#operation/submitEvidence">Submit Evidence</a>.</p></li>
+<li><p>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute’s entries and is the one you use with <a class="reference external" href="#operation/getDisputeDocument">Retrieve Dispute Document</a>. The temporary identifier can no longer be used.</p></li>
+</ul>
 <p>Type: str</p>
 </dd></dl>
 
@@ -7672,7 +7692,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <li><p><code class="docutils literal notranslate"><span class="pre">Iss-PArb</span></code> (Issuer Pre-Arbitration (full/partial))</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Iss-PComp</span></code> (Issuer Pre-Compliance)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Iss-Arb</span></code> (Issuer Arbitration)</p></li>
-<li><p>‘Iss-Comp’ (Issuer Compliance)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Iss-Comp</span></code> (Issuer Compliance)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Acq-PArb</span></code> (Acquirer Pre-Arbitration (full/partial))</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Acq-PComp</span></code> (Acquirer Pre-Compliance)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Acq-Arb</span></code> (Acquirer Arbitration)</p></li>
@@ -7696,7 +7716,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <li><p>For EVIDENCE entryCategory:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">Acq-EvidenceReq</span></code> (Acquirer request evidence from Merchant)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Acq-EvidenceRej</span></code> (Acquirer reject the evidence submitted by the Merchant)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Acq-EvidenceRej</span></code> (Acquirer reject the evidence submitted by the Merchant - reserved for future use)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Mch-Evidence</span></code> (Merchant submitted evidence)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Mch-Accept</span></code> (Merchant accepted liability)</p></li>
 </ul>
@@ -7747,7 +7767,9 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_entry.DisputeEntry.response_due_date">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">response_due_date</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">date</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_entry.DisputeEntry.response_due_date" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The date when a response to the dispute is due. This field is typically relevant when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUESTED”, to indicate the deadline to respond to the dispute.</div>
+<div class="line">The date when a response to the dispute is due. This field is only relevant when the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, to indicate the deadline to respond to the dispute.</div>
+<div class="line"><br /></div>
+<div class="line">You can still respond after this date as long as the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, but the acquirer might not take your response into account. After this date, the acquirer continues without waiting for your response: it either accepts the dispute (<code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> “UNSUCCESSFUL_DEFENSE”, category <code class="docutils literal notranslate"><span class="pre">LOST</span></code>) or continues the dispute (<code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> “REVIEW_BY_ISSUER”, category <code class="docutils literal notranslate"><span class="pre">IN_PROGRESS</span></code>).</div>
 </div>
 <p>Type: date</p>
 </dd></dl>
@@ -7797,7 +7819,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.dispute_entry.DisputeEntry.user_id">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">user_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.dispute_entry.DisputeEntry.user_id" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The unique identifier of the user that triggered the dispute entry, if applicable.</div>
+<div class="line">The user that created the dispute entry. For entries that the acquirer forwarded to you, this is <code class="docutils literal notranslate"><span class="pre">sys_acq</span></code>. For entries created through the API, this is the user ID that belongs to the authenticated API client.</div>
 </div>
 <p>Type: str</p>
 </dd></dl>
@@ -8061,21 +8083,21 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <div class="line"><br /></div>
 <div class="line">We return both the <code class="docutils literal notranslate"><span class="pre">schemeReason</span></code>, which is the reason provided by the card scheme for the dispute, and the <code class="docutils literal notranslate"><span class="pre">unifiedReason</span></code>, which is our mapping of the scheme reason to a unified reason that we use across all schemes. This allows you to easily filter disputes based on the <code class="docutils literal notranslate"><span class="pre">unifiedReason</span></code>, while still having the <code class="docutils literal notranslate"><span class="pre">schemeReason</span></code> available for reference. The <code class="docutils literal notranslate"><span class="pre">unifiedCategory</span></code> is a high level category of the dispute reason, that we use to group similar <code class="docutils literal notranslate"><span class="pre">unifiedReason</span></code> values together.</div>
 <div class="line"><br /></div>
-<div class="line">The <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> field represents the current status of the dispute. The possible values for this field are specific to each card scheme, but we also provide a <code class="docutils literal notranslate"><span class="pre">disputeStatusCategory</span></code> field that groups the different <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> values into a few high level categories that are consistent across all schemes. This allows you to easily filter disputes based on the <code class="docutils literal notranslate"><span class="pre">disputeStatusCategory</span></code>, while still having the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> available for reference.</div>
+<div class="line">The <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> field represents the current status of the dispute. We also provide a <code class="docutils literal notranslate"><span class="pre">disputeStatusCategory</span></code> field that groups the different <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> values into a few high level categories. This allows you to easily filter disputes based on the <code class="docutils literal notranslate"><span class="pre">disputeStatusCategory</span></code>, while still having the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> available for reference.</div>
 <div class="line"><br /></div>
 <div class="line">The <code class="docutils literal notranslate"><span class="pre">disputeStage</span></code> field represents the current stage of the dispute in the dispute lifecycle. The possible values for this field represent the different stages that a dispute can be in during its lifecycle, such as “DISPUTE”, “PRE_ARBITRATION”, “ARBITRATION”, etc.</div>
 <div class="line"><br /></div>
-<div class="line">The <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code> object represents the original amount of the dispute when it was first created. This amount can change during the lifecycle of the dispute, for example if the cardholder disputes only part of the original transaction amount, or if there are fees applied to the dispute. The <code class="docutils literal notranslate"><span class="pre">merchantBalanceAmount</span></code> field represents the current amount that’s charged to or credited back to the merchant for this dispute. This amount can be different from the <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code> due to partial disputes, fees, or if the dispute was challenged by the merchant and is currently being reviewed by the card scheme.</div>
+<div class="line">The <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code> object represents the original amount of the dispute when it was first created. This amount doesn’t change during the lifecycle of the dispute, also not when only part of it is defended. The <code class="docutils literal notranslate"><span class="pre">merchantBalanceAmount</span></code> object shows the net amount debited from or credited to the merchant for this dispute so far, with <code class="docutils literal notranslate"><span class="pre">debitCreditIndicator</span></code> giving the direction. Debits and credits are handled separately from the dispute flow: they can happen at any point in the lifecycle, more than once, for part of the amount, or not at all. Changes can take up to 24 hours to appear. Don’t use this amount to work out the dispute’s status or outcome; use <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> and <code class="docutils literal notranslate"><span class="pre">disputeStatusCategory</span></code> for that.</div>
 <div class="line"><br /></div>
 <div class="line">The <code class="docutils literal notranslate"><span class="pre">disputeReferences</span></code> object contains a set of references related to the dispute, such as the acquirer dispute reference and the scheme dispute reference. These references can be used when communicating with the acquirer or the card scheme about the dispute.</div>
 <div class="line"><br /></div>
-<div class="line">The <code class="docutils literal notranslate"><span class="pre">DisputeDateTimeData</span></code> object contains a set of date time fields related to the dispute, such as the opened date, response due date, closed date, etc. These fields can provide more context on the timeline of the dispute. When the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUESTED”, the <code class="docutils literal notranslate"><span class="pre">responseDueDate</span></code> field indicates the deadline to respond to the dispute.</div>
+<div class="line">The <code class="docutils literal notranslate"><span class="pre">DisputeDateTimeData</span></code> object contains a set of date time fields related to the dispute, such as the opened date, response due date, closed date, etc. These fields can provide more context on the timeline of the dispute. When the <code class="docutils literal notranslate"><span class="pre">disputeStatus</span></code> is “EVIDENCE_REQUEST”, the <code class="docutils literal notranslate"><span class="pre">responseDueDate</span></code> field indicates the deadline to respond to the dispute.</div>
 <div class="line"><br /></div>
 <div class="line">The <code class="docutils literal notranslate"><span class="pre">originalTransactionData</span></code> object contains data related to the original transaction that led to the dispute, such as transaction references, transaction amount, payment method data, etc. This information can be useful to understand the context of the dispute and to provide evidence when challenging the dispute.</div>
 <div class="line"><br /></div>
 <div class="line">The <code class="docutils literal notranslate"><span class="pre">merchantData</span></code> object contains data related to the merchant involved in the dispute, such as merchant name, merchant category code, acquirer ID, etc. This information can also be useful to understand the context of the dispute and to provide evidence when challenging the dispute.</div>
 <div class="line"><br /></div>
-<div class="line">Optionally the full history of entries for the dispute is included by setting the <code class="docutils literal notranslate"><span class="pre">includeEntries</span></code> parameter to <code class="docutils literal notranslate"><span class="pre">true</span></code> when retrieving the dispute details. Each entry in the history represents a step in the lifecycle of the dispute, such as when the dispute was opened, when evidence was requested by the acquirer, when evidence was provided by the merchant, when a credit adjustment was made by the acquirer, etc. The history is ordered from the oldest entry to the most recent one.</div>
+<div class="line">Optionally the full history of entries for the dispute is included by setting the <code class="docutils literal notranslate"><span class="pre">includeEntries</span></code> parameter to <code class="docutils literal notranslate"><span class="pre">true</span></code> when retrieving the dispute details. Each entry in the history represents a step in the lifecycle of the dispute, such as when the dispute was opened, when evidence was requested by the acquirer, when evidence was provided by the merchant, when a credit adjustment was made by the acquirer, etc. The entries are sorted on <code class="docutils literal notranslate"><span class="pre">entryDateTime</span></code>, newest first.</div>
 </div>
 <p>Type: <a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.dispute_case_with_entries.DisputeCaseWithEntries" title="worldline.acquiring.sdk.v1.domain.dispute_case_with_entries.DisputeCaseWithEntries"><code class="xref py py-class docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.v1.domain.dispute_case_with_entries.DisputeCaseWithEntries</span></code></a></p>
 </dd></dl>
@@ -9324,7 +9346,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest.from_index">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_index</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest.from_index" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The index of the first item in the current page of search results.</div>
+<div class="line">The index of the first item in the current page of search results. The index starts at 0, so the first item has index 0.</div>
 </div>
 <p>Type: int</p>
 </dd></dl>
@@ -9333,7 +9355,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest.page_size">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">page_size</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest.page_size" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The number of items to be included in a page of search results.</div>
+<div class="line">The number of items to be included in a page of search results. The minimum is 1 and the maximum is 500.</div>
 </div>
 <p>Type: int</p>
 </dd></dl>
@@ -9373,7 +9395,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.pagination_response.PaginationResponse.last_index">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">last_index</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.pagination_response.PaginationResponse.last_index" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The index of the last item in the current page of search results.</div>
+<div class="line">The index of the last item in the current page of search results. The index starts at 0. For example, the first page with <code class="docutils literal notranslate"><span class="pre">fromIndex</span></code> 0 and <code class="docutils literal notranslate"><span class="pre">pageSize</span></code> 20 has <code class="docutils literal notranslate"><span class="pre">lastIndex</span></code> 19.</div>
 </div>
 <p>Type: int</p>
 </dd></dl>
@@ -9397,7 +9419,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.pagination_response.PaginationResponse.total_count">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">total_count</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.pagination_response.PaginationResponse.total_count" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The total number of items matching the search criteria.</div>
+<div class="line">The total number of items matching the search criteria, up to 5,000. If the value is 5,000, more items may match your search criteria. Narrow your search criteria to get fewer results.</div>
 </div>
 <p>Type: int</p>
 </dd></dl>
@@ -9941,9 +9963,15 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.search_dispute_entries_request.SearchDisputeEntriesRequest.include_dispute_summary">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">include_dispute_summary</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.search_dispute_entries_request.SearchDisputeEntriesRequest.include_dispute_summary" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">If true, the summary of the dispute case will be included in the response for dispute entries search. The dispute case summary includes key information about the dispute case such as the current status, the reason for the dispute and the amount of the disputed transaction. This can be useful to provide context about the dispute case when searching for specific dispute entries.</div>
-<div class="line">False by default.</div>
+<div class="line">If true, each dispute entry in the response includes a <code class="docutils literal notranslate"><span class="pre">disputeSummary</span></code> object with key information about its dispute case:</div>
 </div>
+<ul class="simple">
+<li><p>the acquirer dispute reference,</p></li>
+<li><p>the unified category and reason,</p></li>
+<li><p>the scheme reason and its description,</p></li>
+<li><p>a summary of the original transaction, and</p></li>
+<li><p>the merchant data. The summary doesn’t include the status or the amounts of the dispute. To get them, retrieve the dispute. False by default.</p></li>
+</ul>
 <p>Type: bool</p>
 </dd></dl>
 
@@ -9970,9 +9998,9 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dd><div class="line-block">
 <div class="line">Pagination details for paginated responses.</div>
 <div class="line"><br /></div>
-<div class="line">First request: Omit <code class="docutils literal notranslate"><span class="pre">searchId</span></code>, set <code class="docutils literal notranslate"><span class="pre">fromIndex``=0,</span> <span class="pre">``pageSize``=20</span> <span class="pre">Subsequent</span> <span class="pre">requests:</span> <span class="pre">Use</span> <span class="pre">``searchId</span></code> from previous response to maintain query context.</div>
+<div class="line">First request: Omit <code class="docutils literal notranslate"><span class="pre">searchId</span></code>, set <code class="docutils literal notranslate"><span class="pre">fromIndex``=0,</span> <span class="pre">``pageSize``=20</span> <span class="pre">Subsequent</span> <span class="pre">requests:</span> <span class="pre">Use</span> <span class="pre">``searchId</span></code> from previous response to maintain query context, and set <code class="docutils literal notranslate"><span class="pre">fromIndex</span></code> to the previous <code class="docutils literal notranslate"><span class="pre">lastIndex</span></code> + 1.</div>
 <div class="line"><br /></div>
-<div class="line">Note: <code class="docutils literal notranslate"><span class="pre">searchId</span></code> expires after 24 hours. If you should perform your original search request again.</div>
+<div class="line">Note: <code class="docutils literal notranslate"><span class="pre">searchId</span></code> expires after 24 hours. After that, perform your original search request again, without <code class="docutils literal notranslate"><span class="pre">searchId</span></code>.</div>
 </div>
 <p>Type: <a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest" title="worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest</span></code></a></p>
 </dd></dl>
@@ -10125,9 +10153,9 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dd><div class="line-block">
 <div class="line">Pagination details for paginated responses.</div>
 <div class="line"><br /></div>
-<div class="line">First request: Omit <code class="docutils literal notranslate"><span class="pre">searchId</span></code>, set <code class="docutils literal notranslate"><span class="pre">fromIndex``=0,</span> <span class="pre">``pageSize``=20</span> <span class="pre">Subsequent</span> <span class="pre">requests:</span> <span class="pre">Use</span> <span class="pre">``searchId</span></code> from previous response to maintain query context.</div>
+<div class="line">First request: Omit <code class="docutils literal notranslate"><span class="pre">searchId</span></code>, set <code class="docutils literal notranslate"><span class="pre">fromIndex``=0,</span> <span class="pre">``pageSize``=20</span> <span class="pre">Subsequent</span> <span class="pre">requests:</span> <span class="pre">Use</span> <span class="pre">``searchId</span></code> from previous response to maintain query context, and set <code class="docutils literal notranslate"><span class="pre">fromIndex</span></code> to the previous <code class="docutils literal notranslate"><span class="pre">lastIndex</span></code> + 1.</div>
 <div class="line"><br /></div>
-<div class="line">Note: <code class="docutils literal notranslate"><span class="pre">searchId</span></code> expires after 24 hours. If you should perform your original search request again.</div>
+<div class="line">Note: <code class="docutils literal notranslate"><span class="pre">searchId</span></code> expires after 24 hours. After that, perform your original search request again, without <code class="docutils literal notranslate"><span class="pre">searchId</span></code>.</div>
 </div>
 <p>Type: <a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest" title="worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest</span></code></a></p>
 </dd></dl>
@@ -10364,12 +10392,11 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData.debit_credit_indicator">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">debit_credit_indicator</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData.debit_credit_indicator" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">Indicates whether the dispute is for a debit or credit transaction.</div>
-<div class="line">Possible values are:</div>
+<div class="line">Indicates whether the amount is debited from or credited to the merchant. Always returned. Possible values are:</div>
 </div>
 <ul class="simple">
-<li><p>DEBIT (The merchant receives funds)</p></li>
-<li><p>CREDIT (The merchant loses funds)</p></li>
+<li><p>DEBIT (The merchant is debited)</p></li>
+<li><p>CREDIT (The merchant is credited)</p></li>
 </ul>
 <p>Type: str</p>
 </dd></dl>
@@ -10646,7 +10673,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.submit_evidence_request.SubmitEvidenceRequest.partial_amount">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">partial_amount</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#worldline.acquiring.sdk.v1.domain.amount_data.AmountData" title="worldline.acquiring.sdk.v1.domain.amount_data.AmountData"><span class="pre">AmountData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.submit_evidence_request.SubmitEvidenceRequest.partial_amount" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">Optional: Challenge only a partial amount of the dispute. By providing this value, you accept automatic liability for the remaining disputed amount.</div>
+<div class="line">Optional: Challenge only a partial amount of the dispute. By providing this value, you instruct the acquirer to continue the dispute only in respect of the partial amount and accept liability for the remaining disputed amount. The final decision rests with the acquirer, who will, however, generally comply with such instructions.</div>
 <div class="line"><br /></div>
 <div class="line">Rules:</div>
 </div>
@@ -10654,6 +10681,7 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <li><p>Must be greater than 0</p></li>
 <li><p>Must not exceed <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code></p></li>
 <li><p>All submitted evidence will be applied only to defending this partial amount</p></li>
+<li><p>Can be provided in a different currency than the <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code> if needed. We will convert it to the dispute currency. Note that exchange rate differences may apply and we advise you to always use the same currency as the <code class="docutils literal notranslate"><span class="pre">originalDisputeAmount</span></code> to avoid unexpected discrepancies.</p></li>
 </ul>
 <div class="line-block">
 <div class="line">Example: If dispute is EUR 100 and <code class="docutils literal notranslate"><span class="pre">partialAmount</span></code> is EUR 30, you’re defending EUR 30 and accepting liability for EUR 70.</div>
@@ -11128,8 +11156,14 @@ or the service that you’re trying to reach is temporary unavailable (HTTP stat
 <dt class="sig sig-object py" id="worldline.acquiring.sdk.v1.domain.upload_document_response.UploadDocumentResponse.document_id">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">document_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#worldline.acquiring.sdk.v1.domain.upload_document_response.UploadDocumentResponse.document_id" title="Link to this definition">¶</a></dt>
 <dd><div class="line-block">
-<div class="line">The unique identifier of a document submitted as evidence for the dispute case, if applicable.</div>
+<div class="line">The identifier of a document related to the dispute case.</div>
+<div class="line"><br /></div>
+<div class="line">The identifier changes once the document is linked to a dispute:</div>
 </div>
+<ul class="simple">
+<li><p>When you upload a document, we return a temporary identifier. Use it only in the <code class="docutils literal notranslate"><span class="pre">documentIds</span></code> of <a class="reference external" href="#operation/submitEvidence">Submit Evidence</a>.</p></li>
+<li><p>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute’s entries and is the one you use with <a class="reference external" href="#operation/getDisputeDocument">Retrieve Dispute Document</a>. The temporary identifier can no longer be used.</p></li>
+</ul>
 <p>Type: str</p>
 </dd></dl>
 

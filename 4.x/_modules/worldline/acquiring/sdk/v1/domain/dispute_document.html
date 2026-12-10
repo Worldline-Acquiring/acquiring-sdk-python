@@ -4,11 +4,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>worldline.acquiring.sdk.v1.domain.dispute_document &#8212; acquiring-sdk-python 4.0.0 documentation</title>
+    <title>worldline.acquiring.sdk.v1.domain.dispute_document &#8212; acquiring-sdk-python 4.1.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/alabaster.css?v=27fed22d" />
-    <script src="../../../../../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../../../../../_static/documentation_options.js?v=42d1b3bd"></script>
     <script src="../../../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../../../../../../genindex.html" />
@@ -51,7 +51,12 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">document_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        | The unique identifier of a document submitted as evidence for the dispute case, if applicable.</span>
+<span class="sd">        | The identifier of a document related to the dispute case.</span>
+<span class="sd">        |</span>
+<span class="sd">        | The identifier changes once the document is linked to a dispute:</span>
+<span class="sd">        </span>
+<span class="sd">        * When you upload a document, we return a temporary identifier. Use it only in the ``documentIds`` of `Submit Evidence &lt;#operation/submitEvidence&gt;`_.</span>
+<span class="sd">        * After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute's entries and is the one you use with `Retrieve Dispute Document &lt;#operation/getDisputeDocument&gt;`_. The temporary identifier can no longer be used.</span>
 
 <span class="sd">        Type: str</span>
 <span class="sd">        """</span>

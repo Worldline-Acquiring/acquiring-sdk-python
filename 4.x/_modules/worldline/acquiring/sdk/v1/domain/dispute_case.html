@@ -4,11 +4,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>worldline.acquiring.sdk.v1.domain.dispute_case &#8212; acquiring-sdk-python 4.0.0 documentation</title>
+    <title>worldline.acquiring.sdk.v1.domain.dispute_case &#8212; acquiring-sdk-python 4.1.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../../../../../_static/alabaster.css?v=27fed22d" />
-    <script src="../../../../../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../../../../../_static/documentation_options.js?v=42d1b3bd"></script>
     <script src="../../../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../../../../../../genindex.html" />
@@ -70,7 +70,7 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dispute_date_time_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DisputeDateTimeData</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        | A set of date time fields related to the dispute case. Depending on the ``disputeStatus`` and ``disputeStage`` of the dispute, different date time fields are relevant. For example, when the ``disputeStatus`` is "EVIDENCE_REQUESTED", the ``responseDueDate`` field indicates the deadline to respond to the dispute.</span>
+<span class="sd">        | A set of date time fields related to the dispute case. Depending on the ``disputeStatus`` and ``disputeStage`` of the dispute, different date time fields are relevant. For example, when the ``disputeStatus`` is "EVIDENCE_REQUEST", the ``responseDueDate`` field indicates the deadline to respond to the dispute.</span>
 <span class="sd">        |</span>
 <span class="sd">        | The ``closedDateTime`` field represents the date and time when the dispute was closed. This field is only returned for closed disputes. Disputes that are open too long are automatically closed.</span>
 
@@ -116,7 +116,7 @@
 <span class="sd">        | Possible values are:</span>
 <span class="sd">        </span>
 <span class="sd">        * CREATED (The dispute case includes no dispute relevant information)</span>
-<span class="sd">        * FRAUD (The dispute case is opened with a fraud report (Issuer cases only))</span>
+<span class="sd">        * FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use</span>
 <span class="sd">        * INQUIRY (Pre-dispute phase)</span>
 <span class="sd">        * DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)</span>
 <span class="sd">        * PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)</span>
@@ -146,17 +146,14 @@
 <span class="sd">          * REVIEW_BY_SCHEME (Next action is on Scheme side)</span>
 <span class="sd">        * For ``NEEDS_RESPONSE`` dispute status category:</span>
 <span class="sd">        </span>
-<span class="sd">          * EVIDENCE_REQUESTED (Acquirer request evidence from merchant)</span>
+<span class="sd">          * EVIDENCE_REQUEST (Acquirer request evidence from merchant)</span>
 <span class="sd">        * For ``WON`` dispute status category:</span>
 <span class="sd">        </span>
-<span class="sd">          * ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)</span>
-<span class="sd">          * SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)</span>
-<span class="sd">          * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)</span>
+<span class="sd">          * SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer's last response)</span>
+<span class="sd">          * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)</span>
 <span class="sd">        * For ``LOST`` dispute status category:</span>
 <span class="sd">        </span>
-<span class="sd">          * UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)</span>
-<span class="sd">          * UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)</span>
-<span class="sd">          * ACCEPTED (Acquirer accepted liability)</span>
+<span class="sd">          * UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)</span>
 <span class="sd">          * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)</span>
 <span class="sd">        * For ``CANCELLED`` dispute status category:</span>
 <span class="sd">        </span>
@@ -177,7 +174,7 @@
 <span class="sd">        |</span>
 <span class="sd">        | Possible values are:</span>
 <span class="sd">        </span>
-<span class="sd">        * IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)</span>
+<span class="sd">        * IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)</span>
 <span class="sd">        * NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)</span>
 <span class="sd">        * WON (Dispute case has been won)</span>
 <span class="sd">        * LOST (Dispute case has been lost)</span>
@@ -207,7 +204,7 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">merchant_balance_amount</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">SignedAmountData</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        | Amount with an indicator whether it's a debit or credit amount.</span>
+<span class="sd">        | Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.</span>
 
 <span class="sd">        Type: :class:`worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData`</span>
 <span class="sd">        """</span>
