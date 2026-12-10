@@ -13,6 +13,7 @@ from worldline.acquiring.sdk.domain.data_object import DataObject
 class ApiActionResponseForRefund(DataObject):
 
     __additional_response_data: Optional[AdditionalResponseData] = None
+    __authorization_code: Optional[str] = None
     __operation_id: Optional[str] = None
     __refund: Optional[ApiRefundSummaryForResponse] = None
     __responder: Optional[str] = None
@@ -32,6 +33,19 @@ class ApiActionResponseForRefund(DataObject):
     @additional_response_data.setter
     def additional_response_data(self, value: Optional[AdditionalResponseData]) -> None:
         self.__additional_response_data = value
+
+    @property
+    def authorization_code(self) -> Optional[str]:
+        """
+        | Authorization approval code
+
+        Type: str
+        """
+        return self.__authorization_code
+
+    @authorization_code.setter
+    def authorization_code(self, value: Optional[str]) -> None:
+        self.__authorization_code = value
 
     @property
     def operation_id(self) -> Optional[str]:
@@ -127,6 +141,8 @@ class ApiActionResponseForRefund(DataObject):
         dictionary = super(ApiActionResponseForRefund, self).to_dictionary()
         if self.additional_response_data is not None:
             dictionary['additionalResponseData'] = self.additional_response_data.to_dictionary()
+        if self.authorization_code is not None:
+            dictionary['authorizationCode'] = self.authorization_code
         if self.operation_id is not None:
             dictionary['operationId'] = self.operation_id
         if self.refund is not None:
@@ -148,6 +164,8 @@ class ApiActionResponseForRefund(DataObject):
                 raise TypeError('value \'{}\' is not a dictionary'.format(dictionary['additionalResponseData']))
             value = AdditionalResponseData()
             self.additional_response_data = value.from_dictionary(dictionary['additionalResponseData'])
+        if 'authorizationCode' in dictionary:
+            self.authorization_code = dictionary['authorizationCode']
         if 'operationId' in dictionary:
             self.operation_id = dictionary['operationId']
         if 'refund' in dictionary:

@@ -58,13 +58,14 @@ class SubmitEvidenceRequest(DataObject):
     @property
     def partial_amount(self) -> Optional[AmountData]:
         """
-        | Optional: Challenge only a partial amount of the dispute. By providing this value, you accept automatic liability for the remaining disputed amount.
+        | Optional: Challenge only a partial amount of the dispute. By providing this value, you instruct the acquirer to continue the dispute only in respect of the partial amount and accept liability for the remaining disputed amount. The final decision rests with the acquirer, who will, however, generally comply with such instructions.
         |
         | Rules:
         
         * Must be greater than 0
         * Must not exceed ``originalDisputeAmount``
         * All submitted evidence will be applied only to defending this partial amount
+        * Can be provided in a different currency than the ``originalDisputeAmount`` if needed. We will convert it to the dispute currency. Note that exchange rate differences may apply and we advise you to always use the same currency as the ``originalDisputeAmount`` to avoid unexpected discrepancies.
         
         | Example: If dispute is EUR 100 and ``partialAmount`` is EUR 30, you're defending EUR 30 and accepting liability for EUR 70.
 

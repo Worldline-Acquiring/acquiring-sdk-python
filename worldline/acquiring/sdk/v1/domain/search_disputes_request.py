@@ -194,9 +194,9 @@ class SearchDisputesRequest(DataObject):
         """
         | Pagination details for paginated responses.
         |
-        | First request: Omit ``searchId``, set ``fromIndex``=0, ``pageSize``=20 Subsequent requests: Use ``searchId`` from previous response to maintain query context.
+        | First request: Omit ``searchId``, set ``fromIndex``=0, ``pageSize``=20 Subsequent requests: Use ``searchId`` from previous response to maintain query context, and set ``fromIndex`` to the previous ``lastIndex`` + 1.
         |
-        | Note: ``searchId`` expires after 24 hours. If you should perform your original search request again.
+        | Note: ``searchId`` expires after 24 hours. After that, perform your original search request again, without ``searchId``.
 
         Type: :class:`worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest`
         """

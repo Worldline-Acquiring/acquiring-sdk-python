@@ -89,8 +89,13 @@ class SearchDisputeEntriesRequest(DataObject):
     @property
     def include_dispute_summary(self) -> Optional[bool]:
         """
-        | If true, the summary of the dispute case will be included in the response for dispute entries search. The dispute case summary includes key information about the dispute case such as the current status, the reason for the dispute and the amount of the disputed transaction. This can be useful to provide context about the dispute case when searching for specific dispute entries.
-        | False by default.
+        | If true, each dispute entry in the response includes a ``disputeSummary`` object with key information about its dispute case:
+        
+        * the acquirer dispute reference,
+        * the unified category and reason,
+        * the scheme reason and its description,
+        * a summary of the original transaction, and
+        * the merchant data. The summary doesn't include the status or the amounts of the dispute. To get them, retrieve the dispute. False by default.
 
         Type: bool
         """
@@ -124,9 +129,9 @@ class SearchDisputeEntriesRequest(DataObject):
         """
         | Pagination details for paginated responses.
         |
-        | First request: Omit ``searchId``, set ``fromIndex``=0, ``pageSize``=20 Subsequent requests: Use ``searchId`` from previous response to maintain query context.
+        | First request: Omit ``searchId``, set ``fromIndex``=0, ``pageSize``=20 Subsequent requests: Use ``searchId`` from previous response to maintain query context, and set ``fromIndex`` to the previous ``lastIndex`` + 1.
         |
-        | Note: ``searchId`` expires after 24 hours. If you should perform your original search request again.
+        | Note: ``searchId`` expires after 24 hours. After that, perform your original search request again, without ``searchId``.
 
         Type: :class:`worldline.acquiring.sdk.v1.domain.pagination_request.PaginationRequest`
         """

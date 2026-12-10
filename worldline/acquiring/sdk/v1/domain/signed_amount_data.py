@@ -43,11 +43,10 @@ class SignedAmountData(DataObject):
     @property
     def debit_credit_indicator(self) -> Optional[str]:
         """
-        | Indicates whether the dispute is for a debit or credit transaction.
-        | Possible values are:
+        | Indicates whether the amount is debited from or credited to the merchant. Always returned. Possible values are:
         
-        * DEBIT (The merchant receives funds)
-        * CREDIT (The merchant loses funds)
+        * DEBIT (The merchant is debited)
+        * CREDIT (The merchant is credited)
 
         Type: str
         """

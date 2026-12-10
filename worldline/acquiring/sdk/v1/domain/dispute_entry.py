@@ -116,7 +116,7 @@ class DisputeEntry(DataObject):
           * ``Iss-PArb`` (Issuer Pre-Arbitration (full/partial))
           * ``Iss-PComp`` (Issuer Pre-Compliance)
           * ``Iss-Arb`` (Issuer Arbitration)
-          * 'Iss-Comp' (Issuer Compliance)
+          * ``Iss-Comp`` (Issuer Compliance)
           * ``Acq-PArb`` (Acquirer Pre-Arbitration (full/partial))
           * ``Acq-PComp`` (Acquirer Pre-Compliance)
           * ``Acq-Arb`` (Acquirer Arbitration)
@@ -136,7 +136,7 @@ class DisputeEntry(DataObject):
         * For EVIDENCE entryCategory:
         
           * ``Acq-EvidenceReq`` (Acquirer request evidence from Merchant)
-          * ``Acq-EvidenceRej`` (Acquirer reject the evidence submitted by the Merchant)
+          * ``Acq-EvidenceRej`` (Acquirer reject the evidence submitted by the Merchant - reserved for future use)
           * ``Mch-Evidence`` (Merchant submitted evidence)
           * ``Mch-Accept`` (Merchant accepted liability)
         * For POSTING entryCategory:
@@ -194,7 +194,9 @@ class DisputeEntry(DataObject):
     @property
     def response_due_date(self) -> Optional[date]:
         """
-        | The date when a response to the dispute is due. This field is typically relevant when the ``disputeStatus`` is "EVIDENCE_REQUESTED", to indicate the deadline to respond to the dispute.
+        | The date when a response to the dispute is due. This field is only relevant when the ``disputeStatus`` is "EVIDENCE_REQUEST", to indicate the deadline to respond to the dispute.
+        |
+        | You can still respond after this date as long as the ``disputeStatus`` is "EVIDENCE_REQUEST", but the acquirer might not take your response into account. After this date, the acquirer continues without waiting for your response: it either accepts the dispute (``disputeStatus`` "UNSUCCESSFUL_DEFENSE", category ``LOST``) or continues the dispute (``disputeStatus`` "REVIEW_BY_ISSUER", category ``IN_PROGRESS``).
 
         Type: date
         """
@@ -259,7 +261,7 @@ class DisputeEntry(DataObject):
     @property
     def user_id(self) -> Optional[str]:
         """
-        | The unique identifier of the user that triggered the dispute entry, if applicable.
+        | The user that created the dispute entry. For entries that the acquirer forwarded to you, this is ``sys_acq``. For entries created through the API, this is the user ID that belongs to the authenticated API client.
 
         Type: str
         """

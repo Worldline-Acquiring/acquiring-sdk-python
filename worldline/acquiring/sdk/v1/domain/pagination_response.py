@@ -16,7 +16,7 @@ class PaginationResponse(DataObject):
     @property
     def last_index(self) -> Optional[int]:
         """
-        | The index of the last item in the current page of search results.
+        | The index of the last item in the current page of search results. The index starts at 0. For example, the first page with ``fromIndex`` 0 and ``pageSize`` 20 has ``lastIndex`` 19.
 
         Type: int
         """
@@ -43,7 +43,7 @@ class PaginationResponse(DataObject):
     @property
     def total_count(self) -> Optional[int]:
         """
-        | The total number of items matching the search criteria.
+        | The total number of items matching the search criteria, up to 5,000. If the value is 5,000, more items may match your search criteria. Narrow your search criteria to get fewer results.
 
         Type: int
         """

@@ -18,7 +18,7 @@ class DisputeDateTimeData(DataObject):
     @property
     def closed_date_time(self) -> Optional[str]:
         """
-        | The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator. Only present if the dispute is closed.
+        | The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator. Only present if the dispute is closed. If a closed dispute is reopened, this field is removed; ``openedDateTime`` keeps its original value.
 
         Type: str
         """
@@ -57,7 +57,9 @@ class DisputeDateTimeData(DataObject):
     @property
     def response_due_date(self) -> Optional[date]:
         """
-        | The date when a response to the dispute is due. This field is typically relevant when the ``disputeStatus`` is "EVIDENCE_REQUESTED", to indicate the deadline to respond to the dispute.
+        | The date when a response to the dispute is due. This field is only relevant when the ``disputeStatus`` is "EVIDENCE_REQUEST", to indicate the deadline to respond to the dispute.
+        |
+        | You can still respond after this date as long as the ``disputeStatus`` is "EVIDENCE_REQUEST", but the acquirer might not take your response into account. After this date, the acquirer continues without waiting for your response: it either accepts the dispute (``disputeStatus`` "UNSUCCESSFUL_DEFENSE", category ``LOST``) or continues the dispute (``disputeStatus`` "REVIEW_BY_ISSUER", category ``IN_PROGRESS``).
 
         Type: date
         """

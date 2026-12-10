@@ -35,7 +35,7 @@ class DisputeCase(DataObject):
     @property
     def dispute_date_time_data(self) -> Optional[DisputeDateTimeData]:
         """
-        | A set of date time fields related to the dispute case. Depending on the ``disputeStatus`` and ``disputeStage`` of the dispute, different date time fields are relevant. For example, when the ``disputeStatus`` is "EVIDENCE_REQUESTED", the ``responseDueDate`` field indicates the deadline to respond to the dispute.
+        | A set of date time fields related to the dispute case. Depending on the ``disputeStatus`` and ``disputeStage`` of the dispute, different date time fields are relevant. For example, when the ``disputeStatus`` is "EVIDENCE_REQUEST", the ``responseDueDate`` field indicates the deadline to respond to the dispute.
         |
         | The ``closedDateTime`` field represents the date and time when the dispute was closed. This field is only returned for closed disputes. Disputes that are open too long are automatically closed.
 
@@ -81,7 +81,7 @@ class DisputeCase(DataObject):
         | Possible values are:
         
         * CREATED (The dispute case includes no dispute relevant information)
-        * FRAUD (The dispute case is opened with a fraud report (Issuer cases only))
+        * FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use
         * INQUIRY (Pre-dispute phase)
         * DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)
         * PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)
@@ -111,17 +111,14 @@ class DisputeCase(DataObject):
           * REVIEW_BY_SCHEME (Next action is on Scheme side)
         * For ``NEEDS_RESPONSE`` dispute status category:
         
-          * EVIDENCE_REQUESTED (Acquirer request evidence from merchant)
+          * EVIDENCE_REQUEST (Acquirer request evidence from merchant)
         * For ``WON`` dispute status category:
         
-          * ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)
-          * SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)
-          * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)
+          * SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer's last response)
+          * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)
         * For ``LOST`` dispute status category:
         
-          * UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)
-          * UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)
-          * ACCEPTED (Acquirer accepted liability)
+          * UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)
           * SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)
         * For ``CANCELLED`` dispute status category:
         
@@ -142,7 +139,7 @@ class DisputeCase(DataObject):
         |
         | Possible values are:
         
-        * IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)
+        * IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)
         * NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)
         * WON (Dispute case has been won)
         * LOST (Dispute case has been lost)
@@ -172,7 +169,7 @@ class DisputeCase(DataObject):
     @property
     def merchant_balance_amount(self) -> Optional[SignedAmountData]:
         """
-        | Amount with an indicator whether it's a debit or credit amount.
+        | Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.
 
         Type: :class:`worldline.acquiring.sdk.v1.domain.signed_amount_data.SignedAmountData`
         """

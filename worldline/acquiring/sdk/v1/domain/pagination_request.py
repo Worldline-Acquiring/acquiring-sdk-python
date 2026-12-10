@@ -16,7 +16,7 @@ class PaginationRequest(DataObject):
     @property
     def from_index(self) -> Optional[int]:
         """
-        | The index of the first item in the current page of search results.
+        | The index of the first item in the current page of search results. The index starts at 0, so the first item has index 0.
 
         Type: int
         """
@@ -29,7 +29,7 @@ class PaginationRequest(DataObject):
     @property
     def page_size(self) -> Optional[int]:
         """
-        | The number of items to be included in a page of search results.
+        | The number of items to be included in a page of search results. The minimum is 1 and the maximum is 500.
 
         Type: int
         """

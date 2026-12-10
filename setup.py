@@ -21,7 +21,7 @@ def test_collector():
 
 setup(
     name="acquiring-sdk-python",
-    version="4.0.0",
+    version="4.1.0",
     author="Worldline Acquiring",
     author_email="github.acquiring@worldline.com",
     description="SDK to communicate with the Worldline Acquiring platform using the Worldline Acquiring API",
