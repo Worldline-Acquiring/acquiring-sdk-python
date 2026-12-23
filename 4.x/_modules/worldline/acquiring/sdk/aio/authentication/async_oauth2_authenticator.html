@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>worldline.acquiring.sdk.aio.authentication.async_oauth2_authenticator &#8212; acquiring-sdk-python 4.2.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../../../_static/documentation_options.js?v=d0ae6d56"></script>
+    <script src="../../../../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" />
+   
+  <link rel="stylesheet" href="../../../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for worldline.acquiring.sdk.aio.authentication.async_oauth2_authenticator</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">json</span><span class="w"> </span><span class="kn">import</span> <span class="n">loads</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Coroutine</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParseResult</span><span class="p">,</span> <span class="n">quote</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.async_authenticator</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncAuthenticator</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.aio.communication.async_connection</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncChunks</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.aio.communication.async_default_connection</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncDefaultConnection</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.authentication.oauth2_exception</span><span class="w"> </span><span class="kn">import</span> <span class="n">OAuth2Exception</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.authentication.oauth2_scopes</span><span class="w"> </span><span class="kn">import</span> <span class="n">OAuth2Scopes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.communicator_configuration</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommunicatorConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">worldline.acquiring.sdk.communication.request_header</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestHeader</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_TokenType</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The access token for one set of scopes, with the refresh that is currently running for it.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scopes</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">path</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scopes</span> <span class="o">=</span> <span class="n">scopes</span>
+        <span class="c1"># The access token and the moment it expires, in the clock of time.monotonic. The tuple is replaced as a whole,</span>
+        <span class="c1"># so a reader never sees a token together with the expiration of another token.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># The refresh in progress per event loop. A task can only be awaited on the loop that runs it, so every</span>
+        <span class="c1"># loop that needs a token while the token is missing or expired gets its own refresh, shared by all its callers.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__refreshes</span><span class="p">:</span> <span class="s1">'weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Task]'</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">WeakKeyDictionary</span><span class="p">()</span>
+        <span class="c1"># Only guards the two attributes above while they are read or changed. It is never held while awaiting.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">access_token</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :return: The access token if there is one and it has not expired, None otherwise.</span>
+<span class="sd">        """</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__token</span>
+        <span class="k">if</span> <span class="n">token</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">token</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">token</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">access_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">expiration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__token</span> <span class="o">=</span> <span class="p">(</span><span class="n">access_token</span><span class="p">,</span> <span class="n">expiration</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">refresh_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">loop</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">,</span>
+                     <span class="n">start</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Coroutine</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="s1">'asyncio.Task[str]'</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :return: The refresh that is running on the given loop, or a new one if there is none.</span>
+<span class="sd">         A refresh that has already finished is never returned, so a failed refresh is not repeated to later callers.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">:</span>
+            <span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__refreshes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">loop</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">task</span><span class="o">.</span><span class="n">done</span><span class="p">():</span>
+                <span class="n">task</span> <span class="o">=</span> <span class="n">loop</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">start</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__refreshes</span><span class="p">[</span><span class="n">loop</span><span class="p">]</span> <span class="o">=</span> <span class="n">task</span>
+                <span class="n">task</span><span class="o">.</span><span class="n">add_done_callback</span><span class="p">(</span><span class="k">lambda</span> <span class="n">finished</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">__refresh_finished</span><span class="p">(</span><span class="n">loop</span><span class="p">,</span> <span class="n">finished</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">task</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__refresh_finished</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">loop</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="s1">'asyncio.Task[str]'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__refreshes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">loop</span><span class="p">)</span> <span class="ow">is</span> <span class="n">task</span><span class="p">:</span>
+                <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">__refreshes</span><span class="p">[</span><span class="n">loop</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">():</span>
+            <span class="c1"># Every caller that waited for the refresh has received its outcome. This marks the exception as retrieved,</span>
+            <span class="c1"># for the case that all of them were cancelled and nobody did.</span>
+            <span class="n">task</span><span class="o">.</span><span class="n">exception</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="AsyncOAuth2Authenticator">
+<a class="viewcode-back" href="../../../../../../index.html#worldline.acquiring.sdk.aio.authentication.async_oauth2_authenticator.AsyncOAuth2Authenticator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AsyncOAuth2Authenticator</span><span class="p">(</span><span class="n">AsyncAuthenticator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    OAuth2 Authenticator implementation for asynchronous code.</span>
+
+<span class="sd">    It keeps one access token per set of scopes and reuses it until it expires. When a token is missing or expired,</span>
+<span class="sd">    all concurrent callers share a single request for a new token. If that request fails, they all receive its exception</span>
+<span class="sd">    and the next call makes a new request. A caller that is cancelled while it waits does not cancel the request for the others.</span>
+
+<span class="sd">    It can be used from several event loops, one after the other or at the same time in different threads.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="AsyncOAuth2Authenticator.__init__">
+<a class="viewcode-back" href="../../../../../../index.html#worldline.acquiring.sdk.aio.authentication.async_oauth2_authenticator.AsyncOAuth2Authenticator.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">communicator_configuration</span><span class="p">:</span> <span class="n">CommunicatorConfiguration</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ssl_context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ssl</span><span class="o">.</span><span class="n">SSLContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Constructs a new AsyncOAuth2Authenticator instance using the provided CommunicatorConfiguration.</span>
+
+<span class="sd">        :param communicator_configuration: The configuration object containing the OAuth2 client id, client secret</span>
+<span class="sd">         and token URI, connection timeout, and socket timeout. None of these can be None or empty,</span>
+<span class="sd">         and the timeout values must be positive.</span>
+<span class="sd">        :param ssl_context: The SSL context for the request of the access token; the default SSL context when None.</span>
+<span class="sd">         Use the SSL context of the AsyncDefaultConnection of the communicator, so that both trust the same servers.</span>
+<span class="sd">        """</span>
+        <span class="n">AsyncAuthenticator</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_client_id</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oauth2_client_id is required"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_client_secret</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oauth2_client_secret is required"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_token_uri</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oauth2_client_token_uri is required"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">connect_timeout</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"connect_timeout must be positive"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">socket_timeout</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"socket_timeout must be positive"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">__client_id</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_client_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__client_secret</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_client_secret</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__token_uri</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_token_uri</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connect_timeout</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">connect_timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__socket_timeout</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">socket_timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__proxy_configuration</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">proxy_configuration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__ssl_context</span> <span class="o">=</span> <span class="n">ssl_context</span>
+
+        <span class="n">oauth2_scopes</span> <span class="o">=</span> <span class="n">communicator_configuration</span><span class="o">.</span><span class="n">oauth2_scopes</span>
+        <span class="k">if</span> <span class="n">oauth2_scopes</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__token_types</span> <span class="o">=</span> <span class="p">[</span><span class="n">_TokenType</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">oauth2_scopes</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Only a limited amount of scopes may be sent in one request.</span>
+            <span class="c1"># While at the moment all scopes fit in one request, keep this code so we can easily add more token types if necessary.</span>
+            <span class="c1"># The empty path will ensure that all paths will match, as each full path ends with an empty string.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__token_types</span> <span class="o">=</span> <span class="p">[</span><span class="n">_TokenType</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">OAuth2Scopes</span><span class="o">.</span><span class="n">all</span><span class="p">())))]</span></div>
+
+
+<div class="viewcode-block" id="AsyncOAuth2Authenticator.get_authorization">
+<a class="viewcode-back" href="../../../../../../index.html#worldline.acquiring.sdk.aio.authentication.async_oauth2_authenticator.AsyncOAuth2Authenticator.get_authorization">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_authorization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">http_method</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">resource_uri</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ParseResult</span><span class="p">],</span>
+                                <span class="n">request_headers</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">RequestHeader</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">token_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__get_token_type</span><span class="p">(</span><span class="n">resource_uri</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">access_token</span> <span class="o">=</span> <span class="n">token_type</span><span class="o">.</span><span class="n">access_token</span>
+        <span class="k">if</span> <span class="n">access_token</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
+            <span class="n">refresh</span> <span class="o">=</span> <span class="n">token_type</span><span class="o">.</span><span class="n">refresh_task</span><span class="p">(</span><span class="n">loop</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">__get_access_token</span><span class="p">(</span><span class="n">token_type</span><span class="p">))</span>
+            <span class="c1"># Waiting with asyncio.wait, not awaiting the task itself: cancelling this call stops only this call,</span>
+            <span class="c1"># the refresh goes on for the others. Each caller then gets the outcome of the refresh, the token or its exception.</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">wait</span><span class="p">((</span><span class="n">refresh</span><span class="p">,))</span>
+            <span class="n">access_token</span> <span class="o">=</span> <span class="n">refresh</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">return</span> <span class="s2">"Bearer "</span> <span class="o">+</span> <span class="n">access_token</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__get_access_token</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token_type</span><span class="p">:</span> <span class="n">_TokenType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncDefaultConnection</span><span class="p">(</span><span class="n">connect_timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__connect_timeout</span><span class="p">,</span>
+                                          <span class="n">socket_timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__socket_timeout</span><span class="p">,</span>
+                                          <span class="n">max_connections</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                          <span class="n">proxy_configuration</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__proxy_configuration</span><span class="p">,</span>
+                                          <span class="n">ssl_context</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__ssl_context</span><span class="p">)</span> <span class="k">as</span> <span class="n">connection</span><span class="p">:</span>
+
+            <span class="n">request_headers</span> <span class="o">=</span> <span class="p">[</span><span class="n">RequestHeader</span><span class="p">(</span><span class="s2">"Content-Type"</span><span class="p">,</span> <span class="s2">"application/x-www-form-urlencoded"</span><span class="p">)]</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="s2">"grant_type=client_credentials&amp;client_id=</span><span class="si">%s</span><span class="s2">&amp;client_secret=</span><span class="si">%s</span><span class="s2">&amp;scope=</span><span class="si">%s</span><span class="s2">"</span> \
+                   <span class="o">%</span> <span class="p">(</span><span class="n">quote</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__client_id</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">),</span> <span class="n">quote</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__client_secret</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">),</span> <span class="n">quote</span><span class="p">(</span><span class="n">token_type</span><span class="o">.</span><span class="n">scopes</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span>
+
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+
+            <span class="n">status</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">chunks</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__token_uri</span><span class="p">,</span> <span class="n">request_headers</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span>
+            <span class="n">response_body</span> <span class="o">=</span> <span class="k">await</span> <span class="n">AsyncOAuth2Authenticator</span><span class="o">.</span><span class="n">__collect_chunks</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">access_token_response</span> <span class="o">=</span> <span class="n">loads</span><span class="p">(</span><span class="n">response_body</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="n">access_token_response</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">access_token_response</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">access_token_response</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"error"</span> <span class="ow">in</span> <span class="n">access_token_response</span><span class="p">:</span>
+                <span class="n">error_description</span> <span class="o">=</span> <span class="n">access_token_response</span><span class="p">[</span><span class="s2">"error_description"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"error_description"</span> <span class="ow">in</span> <span class="n">access_token_response</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="k">raise</span> <span class="n">OAuth2Exception</span><span class="p">(</span><span class="s2">"There was an error while retrieving the OAuth2 access token: </span><span class="si">%s</span><span class="s2"> - </span><span class="si">%s</span><span class="s2">"</span>
+                                      <span class="o">%</span> <span class="p">(</span><span class="n">access_token_response</span><span class="p">[</span><span class="s2">"error"</span><span class="p">],</span> <span class="n">error_description</span><span class="p">))</span>
+            <span class="k">raise</span> <span class="n">OAuth2Exception</span><span class="p">(</span><span class="s2">"There was an error while retrieving the OAuth2 access token: unexpected response with status </span><span class="si">%d</span><span class="s2">"</span>
+                                  <span class="o">%</span> <span class="n">status</span><span class="p">)</span>
+
+        <span class="n">access_token</span> <span class="o">=</span> <span class="n">access_token_response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"access_token"</span><span class="p">)</span>
+        <span class="n">expires_in</span> <span class="o">=</span> <span class="n">access_token_response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"expires_in"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">access_token</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">expires_in</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">expires_in</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="n">OAuth2Exception</span><span class="p">(</span><span class="s2">"There was an error while retrieving the OAuth2 access token: "</span>
+                                  <span class="s2">"the response contains no access_token or no valid expires_in"</span><span class="p">)</span>
+
+        <span class="n">token_type</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">access_token</span><span class="p">,</span> <span class="n">start_time</span> <span class="o">+</span> <span class="n">expires_in</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">access_token</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__get_token_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_TokenType</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">token_type_entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__token_types</span><span class="p">:</span>
+            <span class="n">path_with_trailing_slash</span> <span class="o">=</span> <span class="n">token_type_entry</span><span class="o">.</span><span class="n">path</span> <span class="o">+</span> <span class="s2">"/"</span>
+            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">token_type_entry</span><span class="o">.</span><span class="n">path</span><span class="p">)</span> <span class="ow">or</span> <span class="n">path_with_trailing_slash</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">token_type_entry</span>
+
+        <span class="k">raise</span> <span class="n">OAuth2Exception</span><span class="p">(</span><span class="s2">"Scope could not be found for path "</span> <span class="o">+</span> <span class="n">path</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__collect_chunks</span><span class="p">(</span><span class="n">chunks</span><span class="p">:</span> <span class="n">AsyncChunks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">collected_body</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">chunks</span><span class="p">:</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
+                <span class="n">collected_body</span> <span class="o">+=</span> <span class="n">chunk</span>
+        <span class="k">return</span> <span class="n">collected_body</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span></div>
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../../../index.html">acquiring-sdk-python</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../../../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;Copyright (c) 2024 Worldline Financial Services (Europe) SA.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Worldline Acquiring Python SDK &#8212; acquiring-sdk-python 4.1.0 documentation</title>
+    <title>Worldline Acquiring Python SDK &#8212; acquiring-sdk-python 4.2.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=42d1b3bd"></script>
+    <script src="_static/documentation_options.js?v=d0ae6d56"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -45,6 +45,7 @@
 </li>
 <li><p>handling of all the details concerning authentication</p></li>
 <li><p>handling of required metadata</p></li>
+<li><p>an asynchronous client, for code that uses <code class="docutils literal notranslate"><span class="pre">asyncio</span></code>, next to the synchronous client</p></li>
 </ul>
 <p>See the <a class="reference external" href="https://docs.acquiring.worldline-solutions.com/Developer-Tools/sdk/python">Worldline Acquiring Documentation</a> for more information on how to use the SDK.</p>
 </section>
@@ -64,6 +65,7 @@
 <ul class="simple">
 <li><p><a class="reference external" href="https://requests.readthedocs.io/">requests</a> 2.32.4 or higher</p></li>
 <li><p><a class="reference external" href="https://toolbelt.readthedocs.io/">requests-toolbelt</a> 1.0.0 or higher</p></li>
+<li><p><a class="reference external" href="https://www.python-httpx.org/">httpx</a> 0.26.0 or higher, and lower than 1.0, for the asynchronous client</p></li>
 </ul>
 <p>These packages will be installed automatically if the SDK is installed manually or using pip following the below instructions.</p>
 </section>
@@ -82,6 +84,39 @@
 </div>
 </li>
 </ol>
+</section>
+<section id="asynchronous-calls">
+<h2>Asynchronous calls<a class="headerlink" href="#asynchronous-calls" title="Link to this heading">¶</a></h2>
+<p>Next to <code class="docutils literal notranslate"><span class="pre">Client</span></code>, the SDK has an <code class="docutils literal notranslate"><span class="pre">AsyncClient</span></code> for code that uses <code class="docutils literal notranslate"><span class="pre">asyncio</span></code>.
+It has the same structure and the same method names as <code class="docutils literal notranslate"><span class="pre">Client</span></code>, but every call is a coroutine that has to be awaited.
+Create it with one of the <code class="docutils literal notranslate"><span class="pre">Factory.create_async_client_from_*</span></code> methods, from the same configuration as a <code class="docutils literal notranslate"><span class="pre">Client</span></code>.
+Release its connections with <code class="docutils literal notranslate"><span class="pre">aclose</span></code>, or use the client in an <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code> block:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">with</span> <span class="n">Factory</span><span class="o">.</span><span class="n">create_async_client_from_file</span><span class="p">(</span><span class="n">configuration_file_name</span><span class="p">,</span> <span class="n">authorization_id</span><span class="p">,</span> <span class="n">authorization_secret</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">v1</span><span class="p">()</span><span class="o">.</span><span class="n">ping</span><span class="p">()</span><span class="o">.</span><span class="n">ping</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">Client</span></code> has not changed. The asynchronous classes are in the <code class="docutils literal notranslate"><span class="pre">worldline.acquiring.sdk.aio</span></code> package, which needs <code class="docutils literal notranslate"><span class="pre">httpx</span></code>: it is installed together with the SDK.</p>
+<p>One <code class="docutils literal notranslate"><span class="pre">AsyncClient</span></code> can be shared by any number of concurrent tasks, for instance with <code class="docutils literal notranslate"><span class="pre">asyncio.gather</span></code>.
+It pools its connections, up to <code class="docutils literal notranslate"><span class="pre">max_connections</span></code> of the configuration. When all of them are in use, a call waits for a free one,
+and fails with a <code class="docutils literal notranslate"><span class="pre">CommunicationException</span></code> if that takes more than 3 minutes.
+The files of an upload are read while they are sent, so they are not held in memory.
+Concurrent calls that need a new OAuth2 access token share one request for it.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">AsyncClient</span></code> differs from the <code class="docutils literal notranslate"><span class="pre">Client</span></code> in the following ways:</p>
+<ul class="simple">
+<li><p>The operation that downloads a binary body returns a tuple with the headers and the body as an asynchronous iterator of <code class="docutils literal notranslate"><span class="pre">bytes</span></code>.
+Read it with <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">for</span></code>, or close it with <code class="docutils literal notranslate"><span class="pre">aclose</span></code> or <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code>. Until then, the connection that carries the body stays in use.</p></li>
+<li><p>What goes wrong is reported by the same exceptions as the <code class="docutils literal notranslate"><span class="pre">Client</span></code> raises, for example the subclasses of <code class="docutils literal notranslate"><span class="pre">ApiException</span></code> and <code class="docutils literal notranslate"><span class="pre">CommunicationException</span></code>.
+If a call fails because of the communication, the exception of <code class="docutils literal notranslate"><span class="pre">httpx</span></code> is the <code class="docutils literal notranslate"><span class="pre">cause</span></code> of the <code class="docutils literal notranslate"><span class="pre">CommunicationException</span></code>.</p></li>
+<li><p>Cancelling a task cancels its call and releases its connection. Calls that wait for the same access token are not affected.</p></li>
+<li><p>There is no <code class="docutils literal notranslate"><span class="pre">close_idle_connections</span></code>. An idle connection is closed after 5 seconds by default.
+To change this, to change the 3 minutes that a call waits for a free connection, or to use your own SSL context,
+create an <code class="docutils literal notranslate"><span class="pre">AsyncDefaultConnection</span></code> with <code class="docutils literal notranslate"><span class="pre">keepalive_expiry</span></code>, <code class="docutils literal notranslate"><span class="pre">pool_timeout</span></code> or <code class="docutils literal notranslate"><span class="pre">ssl_context</span></code> and pass it to the factory method as <code class="docutils literal notranslate"><span class="pre">connection</span></code>.
+The SSL context is also used for the request of the OAuth2 access token.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">AsyncClient</span></code> can be used with more than one event loop, for instance by successive calls of <code class="docutils literal notranslate"><span class="pre">asyncio.run</span></code>.
+Each loop has its own connection pool.</p></li>
+<li><p>Closing is final. <code class="docutils literal notranslate"><span class="pre">aclose</span></code> cancels the calls that are still waiting for their response, and releases the pool of the loop that it runs in.
+A call after that raises a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>. Close the client when you are done with it, in the last loop that used it.</p></li>
+</ul>
 </section>
 <section id="uninstalling">
 <h2>Uninstalling<a class="headerlink" href="#uninstalling" title="Link to this heading">¶</a></h2>

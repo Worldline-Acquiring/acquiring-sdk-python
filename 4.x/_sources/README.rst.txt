@@ -13,6 +13,7 @@ The Python SDK helps you to communicate with the Worldline Acquiring API. Its pr
 
 -  handling of all the details concerning authentication
 -  handling of required metadata
+-  an asynchronous client, for code that uses ``asyncio``, next to the synchronous client
 
 See the `Worldline Acquiring Documentation <https://docs.acquiring.worldline-solutions.com/Developer-Tools/sdk/python>`__ for more information on how to use the SDK.
 
@@ -34,6 +35,7 @@ Python 3.11 or higher is required. In addition, the following packages are requi
 
 -  `requests <https://requests.readthedocs.io/>`__ 2.32.4 or higher
 -  `requests-toolbelt <https://toolbelt.readthedocs.io/>`__ 1.0.0 or higher
+-  `httpx <https://www.python-httpx.org/>`__ 0.26.0 or higher, and lower than 1.0, for the asynchronous client
 
 These packages will be installed automatically if the SDK is installed manually or using pip following the below instructions.
 
@@ -55,6 +57,43 @@ Alternatively, you can install the SDK from a source distribution file:
    .. code:: bash
 
       pip install acquiring_sdk_python-x.y.z.tar.gz
+
+Asynchronous calls
+------------------
+
+Next to ``Client``, the SDK has an ``AsyncClient`` for code that uses ``asyncio``.
+It has the same structure and the same method names as ``Client``, but every call is a coroutine that has to be awaited.
+Create it with one of the ``Factory.create_async_client_from_*`` methods, from the same configuration as a ``Client``.
+Release its connections with ``aclose``, or use the client in an ``async with`` block:
+
+.. code:: python
+
+   async with Factory.create_async_client_from_file(configuration_file_name, authorization_id, authorization_secret) as client:
+       await client.v1().ping().ping()
+
+The ``Client`` has not changed. The asynchronous classes are in the ``worldline.acquiring.sdk.aio`` package, which needs ``httpx``: it is installed together with the SDK.
+
+One ``AsyncClient`` can be shared by any number of concurrent tasks, for instance with ``asyncio.gather``.
+It pools its connections, up to ``max_connections`` of the configuration. When all of them are in use, a call waits for a free one,
+and fails with a ``CommunicationException`` if that takes more than 3 minutes.
+The files of an upload are read while they are sent, so they are not held in memory.
+Concurrent calls that need a new OAuth2 access token share one request for it.
+
+The ``AsyncClient`` differs from the ``Client`` in the following ways:
+
+-  The operation that downloads a binary body returns a tuple with the headers and the body as an asynchronous iterator of ``bytes``.
+   Read it with ``async for``, or close it with ``aclose`` or ``async with``. Until then, the connection that carries the body stays in use.
+-  What goes wrong is reported by the same exceptions as the ``Client`` raises, for example the subclasses of ``ApiException`` and ``CommunicationException``.
+   If a call fails because of the communication, the exception of ``httpx`` is the ``cause`` of the ``CommunicationException``.
+-  Cancelling a task cancels its call and releases its connection. Calls that wait for the same access token are not affected.
+-  There is no ``close_idle_connections``. An idle connection is closed after 5 seconds by default.
+   To change this, to change the 3 minutes that a call waits for a free connection, or to use your own SSL context,
+   create an ``AsyncDefaultConnection`` with ``keepalive_expiry``, ``pool_timeout`` or ``ssl_context`` and pass it to the factory method as ``connection``.
+   The SSL context is also used for the request of the OAuth2 access token.
+-  An ``AsyncClient`` can be used with more than one event loop, for instance by successive calls of ``asyncio.run``.
+   Each loop has its own connection pool.
+-  Closing is final. ``aclose`` cancels the calls that are still waiting for their response, and releases the pool of the loop that it runs in.
+   A call after that raises a ``RuntimeError``. Close the client when you are done with it, in the last loop that used it.
 
 Uninstalling
 ------------
