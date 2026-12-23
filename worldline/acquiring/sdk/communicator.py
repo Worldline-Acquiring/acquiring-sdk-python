@@ -1,24 +1,17 @@
-import uuid
-
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from typing import Any, Iterable, List, Mapping, Optional, Tuple, Type, Union
-from urllib.parse import quote, urlparse, ParseResult
+from urllib.parse import ParseResult
 
 from .call_context import CallContext
+from .communicator_base import CommunicatorBase
 
 from worldline.acquiring.sdk.authentication.authenticator import Authenticator
-from worldline.acquiring.sdk.communication.communication_exception import CommunicationException
 from worldline.acquiring.sdk.communication.connection import Connection, Response
-from worldline.acquiring.sdk.communication.not_found_exception import NotFoundException
 from worldline.acquiring.sdk.communication.pooled_connection import PooledConnection
 from worldline.acquiring.sdk.communication.metadata_provider import MetadataProvider
-from worldline.acquiring.sdk.communication.multipart_form_data_object import MultipartFormDataObject
-from worldline.acquiring.sdk.communication.multipart_form_data_request import MultipartFormDataRequest
 from worldline.acquiring.sdk.communication.param_request import ParamRequest
 from worldline.acquiring.sdk.communication.request_header import RequestHeader
 from worldline.acquiring.sdk.communication.request_param import RequestParam
-from worldline.acquiring.sdk.communication.response_exception import ResponseException
-from worldline.acquiring.sdk.communication.response_header import get_header_value
 from worldline.acquiring.sdk.json.marshaller import Marshaller, T
 from worldline.acquiring.sdk.log.body_obfuscator import BodyObfuscator
 from worldline.acquiring.sdk.log.communicator_logger import CommunicatorLogger
@@ -30,7 +23,7 @@ from worldline.acquiring.sdk.log.obfuscation_capable import ObfuscationCapable
 BinaryResponse = Tuple[Mapping[str, str], Iterable[bytes]]
 
 
-class Communicator(LoggingCapable, ObfuscationCapable):
+class Communicator(LoggingCapable, ObfuscationCapable, CommunicatorBase):
     """
     Used to communicate with the Worldline Acquiring platform web services.
 
@@ -39,24 +32,7 @@ class Communicator(LoggingCapable, ObfuscationCapable):
 
     def __init__(self, api_endpoint: Union[str, ParseResult], connection: Connection, authenticator: Authenticator,
                  metadata_provider: MetadataProvider, marshaller: Marshaller):
-        if api_endpoint is None:
-            raise ValueError("api_endpoint is required")
-        if isinstance(api_endpoint, str):
-            api_endpoint = urlparse(api_endpoint)
-        if api_endpoint.scheme.lower() not in ["http", "https"] or not api_endpoint.netloc:
-            raise ValueError("invalid api_endpoint: " + str(api_endpoint))
-        if api_endpoint.path:
-            raise ValueError("api_endpoint should not contain a path")
-        if api_endpoint.username is not None or api_endpoint.query or api_endpoint.fragment:
-            raise ValueError("api_endpoint should not contain user info, query or fragment")
-        if connection is None:
-            raise ValueError("connection is required")
-        if authenticator is None:
-            raise ValueError("authenticator is required")
-        if metadata_provider is None:
-            raise ValueError("metadata_provider is required")
-        if marshaller is None:
-            raise ValueError("marshaller is required")
+        api_endpoint = self._validate_arguments(api_endpoint, connection, authenticator, metadata_provider, marshaller)
         self.__api_endpoint = api_endpoint
         self.__connection = connection
         self.__authenticator = authenticator
@@ -72,10 +48,7 @@ class Communicator(LoggingCapable, ObfuscationCapable):
     def _get_with_binary_response(self, relative_path: str, request_headers: Optional[List[RequestHeader]],
                                   request_parameters: Optional[ParamRequest],
                                   context: Optional[CallContext]) -> Response:
-        if request_parameters is None:
-            request_parameter_list = None
-        else:
-            request_parameter_list = request_parameters.to_request_parameters()
+        request_parameter_list = self._to_request_parameter_list(request_parameters)
         uri = self._to_absolute_uri(relative_path, request_parameter_list)
         if request_headers is None:
             request_headers = []
@@ -120,10 +93,7 @@ class Communicator(LoggingCapable, ObfuscationCapable):
     def _delete_with_binary_response(self, relative_path: str, request_headers: Optional[List[RequestHeader]],
                                      request_parameters: Optional[ParamRequest],
                                      context: Optional[CallContext]) -> Response:
-        if request_parameters is None:
-            request_parameter_list = None
-        else:
-            request_parameter_list = request_parameters.to_request_parameters()
+        request_parameter_list = self._to_request_parameter_list(request_parameters)
         uri = self._to_absolute_uri(relative_path, request_parameter_list)
         if request_headers is None:
             request_headers = []
@@ -169,25 +139,12 @@ class Communicator(LoggingCapable, ObfuscationCapable):
                                    request_parameters: Optional[ParamRequest],
                                    request_body: Any,
                                    context: Optional[CallContext]) -> Response:
-        if request_parameters is None:
-            request_parameter_list = None
-        else:
-            request_parameter_list = request_parameters.to_request_parameters()
+        request_parameter_list = self._to_request_parameter_list(request_parameters)
         uri = self._to_absolute_uri(relative_path, request_parameter_list)
         if request_headers is None:
             request_headers = []
 
-        body = None
-        if isinstance(request_body, MultipartFormDataObject):
-            request_headers.append(RequestHeader("Content-Type", request_body.content_type))
-            body = request_body
-        elif isinstance(request_body, MultipartFormDataRequest):
-            multipart = request_body.to_multipart_form_data_object()
-            request_headers.append(RequestHeader("Content-Type", multipart.content_type))
-            body = multipart
-        elif request_body is not None:
-            request_headers.append(RequestHeader("Content-Type", "application/json"))
-            body = self.__marshaller.marshal(request_body)
+        body = self._prepare_body(request_headers, request_body, self.__marshaller)
 
         self._add_generic_headers("POST", uri, request_headers, context)
         return self.__connection.post(uri, request_headers, body)
@@ -231,25 +188,12 @@ class Communicator(LoggingCapable, ObfuscationCapable):
     def _put_with_binary_response(self, relative_path: str, request_headers: Optional[List[RequestHeader]],
                                   request_parameters: Optional[ParamRequest], request_body: Any,
                                   context: Optional[CallContext]) -> Response:
-        if request_parameters is None:
-            request_parameter_list = None
-        else:
-            request_parameter_list = request_parameters.to_request_parameters()
+        request_parameter_list = self._to_request_parameter_list(request_parameters)
         uri = self._to_absolute_uri(relative_path, request_parameter_list)
         if request_headers is None:
             request_headers = []
 
-        body = None
-        if isinstance(request_body, MultipartFormDataObject):
-            request_headers.append(RequestHeader("Content-Type", request_body.content_type))
-            body = request_body
-        elif isinstance(request_body, MultipartFormDataRequest):
-            multipart = request_body.to_multipart_form_data_object()
-            request_headers.append(RequestHeader("Content-Type", multipart.content_type))
-            body = multipart
-        elif request_body is not None:
-            request_headers.append(RequestHeader("Content-Type", "application/json"))
-            body = self.__marshaller.marshal(request_body)
+        body = self._prepare_body(request_headers, request_body, self.__marshaller)
 
         self._add_generic_headers("PUT", uri, request_headers, context)
         return self.__connection.put(uri, request_headers, body)
@@ -298,19 +242,7 @@ class Communicator(LoggingCapable, ObfuscationCapable):
         return self.__marshaller
 
     def _to_absolute_uri(self, relative_path: str, request_parameters: List[RequestParam]) -> ParseResult:
-        if relative_path.startswith("/"):
-            absolute_path = relative_path
-        else:
-            absolute_path = "/" + relative_path
-        uri = self.__api_endpoint.geturl() + absolute_path
-        separator = "?"
-        if request_parameters is not None:
-            for nvp in request_parameters:
-                uri += separator
-                uri += quote(nvp.name) + "=" + quote(nvp.value)
-                separator = "&"
-        # no need to revalidate that uri has a valid scheme and netloc
-        return urlparse(uri)
+        return self._build_absolute_uri(self.__api_endpoint, relative_path, request_parameters)
 
     def _add_generic_headers(self, http_method: str, uri: ParseResult, request_headers: List[RequestHeader],
                              context: Optional[CallContext]) -> None:
@@ -320,25 +252,11 @@ class Communicator(LoggingCapable, ObfuscationCapable):
         override this method, make sure to call super.addGenericHeaders at the
         end of your overridden method.
         """
-        # add server meta info header
-        request_headers.extend(self.__metadata_provider.metadata_headers)
-        # add date header
-        request_headers.append(RequestHeader("Date", self._get_header_date_string()))
-        # add trace id header
-        request_headers.append(RequestHeader("Trace-Id", str(uuid.uuid4())))
-        # no context specific headers at this time
+        self._add_generic_headers_before_authorization(request_headers, self.__metadata_provider, context)
         # add authorization
         authenticator = self.__authenticator
         authorization = authenticator.get_authorization(http_method, uri, request_headers)
         request_headers.append(RequestHeader("Authorization", authorization))
-
-    @staticmethod
-    def _get_header_date_string() -> str:
-        """
-        Returns the date in the preferred format for the HTTP date header.
-        """
-        date_format_utc = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
-        return date_format_utc
 
     @staticmethod
     def __collect_chunks(chunks: Iterable[bytes]) -> str:
@@ -363,51 +281,20 @@ class Communicator(LoggingCapable, ObfuscationCapable):
         self._throw_exception_if_necessary(status, body, headers, request_path)
         return self.__marshaller.unmarshal(body, response_type)
 
-    @staticmethod
-    def _update_context(headers: Mapping[str, str], context: Optional[CallContext]) -> None:
-        """
-        Updates the given call context based on the contents of the given response.
-        """
-        # no context specific headers at this time
-        pass
-
     def _throw_exception_if_necessary_binary(self, status: int, chunks: Iterable[bytes], headers: Mapping[str, str], request_path: str) -> None:
         """
         Checks the Response for errors and throws an exception if necessary.
         """
-        # status codes in the 100 or 300 range are not expected
-        if status < 200 or status >= 300:
+        if self._is_error_status(status):
             body = self.__collect_chunks(chunks)
-            self.__throw_exception(status, body, headers, request_path)
+            self._throw_exception(status, body, headers, request_path)
 
     def _throw_exception_if_necessary(self, status: int, body: str, headers: Mapping[str, str], request_path: str) -> None:
         """
         Checks the Response for errors and throws an exception if necessary.
         """
-        # status codes in the 100 or 300 range are not expected
-        if status < 200 or status >= 300:
-            self.__throw_exception(status, body, headers, request_path)
-
-    def __throw_exception(self, status: int, body: str, headers: Mapping[str, str], request_path: str) -> None:
-        if body is not None and not self.__is_json(headers):
-            cause = ResponseException(status, body, headers)
-            if status == 404:
-                raise NotFoundException(cause, "The requested resource was not found; invalid path: " + request_path)
-            else:
-                raise CommunicationException(cause)
-        else:
-            raise ResponseException(status, body, headers)
-
-    @staticmethod
-    def __is_json(headers: Mapping[str, str]) -> bool:
-        content_type = get_header_value(headers, "Content-Type")
-        if content_type is None:
-            return True
-        content_type = content_type.lower()
-        return ("application/json" == content_type) or \
-               ("application/problem+json" == content_type) or \
-               (content_type.startswith("application/json")) or \
-               (content_type.startswith("application/problem+json"))
+        if self._is_error_status(status):
+            self._throw_exception(status, body, headers, request_path)
 
     def close_idle_connections(self, idle_time: timedelta) -> None:
         """

@@ -3,7 +3,7 @@ import re
 
 from typing import AnyStr, Dict, Mapping, Optional, Pattern, Sequence, Union
 
-from .obfuscation_rule import ObfuscationRule, obfuscate_all, obfuscate_all_but_first, obfuscate_all_but_last
+from .obfuscation_rule import ObfuscationRule, obfuscate_all, obfuscate_all_but_first, obfuscate_all_but_last, obfuscate_with_fixed_length
 
 
 class BodyObfuscator(object):
@@ -31,12 +31,27 @@ class BodyObfuscator(object):
             "cardNumber": obfuscate_all_but_last(4),
             "cardSecurityCode": obfuscate_all(),
             "city": obfuscate_all(),
+            "countrySubdivisionCode": obfuscate_all(),
             "cryptogram": obfuscate_all_but_first(4),
+            "customerServiceEmail": obfuscate_all(),
+            "customerServicePhoneNumber": obfuscate_all(),
+            "encryptedPinBlock": obfuscate_with_fixed_length(8),
             "expiryDate": obfuscate_all_but_last(4),
+            "keySerialNumber": obfuscate_with_fixed_length(8),
+            "latitude": obfuscate_all(),
+            "longitude": obfuscate_all(),
+            "merchantCity": obfuscate_all(),
+            "merchantName": obfuscate_all(),
             "name": obfuscate_all(),
             "paymentAccountReference": obfuscate_all_but_first(6),
             "postalCode": obfuscate_all(),
+            "randomValue": obfuscate_with_fixed_length(8),
+            "retailerName": obfuscate_all(),
             "stateCode": obfuscate_all(),
+            "taxId": obfuscate_all(),
+            "track2Data": obfuscate_with_fixed_length(8),
+            "value": obfuscate_all(),
+            "zonePinKeyId": obfuscate_with_fixed_length(8),
 
         }
         if additional_rules:
@@ -53,7 +68,7 @@ class BodyObfuscator(object):
         s = "([\"'])("
         for p in property_names:
             s += '|' + re.escape(p)
-        s += ")\\1\\s*:\\s*(?:([\"'])(.*?)(?<!\\\\)\\3|([^\"'\\s\\[\\{]((?!,)\\S)*))"
+        s += ")\\1\\s*:\\s*(?:([\"'])((?:\\\\.|(?!\\3)[^\\\\])*)\\3|([^\"'\\s\\[\\{][^\\s,\\]\\}]*))"
         return re.compile(s, re.DOTALL)
 
     def __obfuscate_value(self, property_name: str, value: str) -> str:
@@ -68,11 +83,11 @@ class BodyObfuscator(object):
         :param body: The body to obfuscate, as string or bytes.
         :param charset: The charset to use to read the body bytes.
         """
+        if body is None:
+            return None
         if charset:
             body = codecs.decode(body, charset)
 
-        if body is None:
-            return None
         if not body:
             return ""
         index = 0
@@ -83,11 +98,17 @@ class BodyObfuscator(object):
             value = x.group(4)
             value_start = x.start(4)
             value_end = x.end(4)
-            if not value:
+            quoted = value is not None
+            if not quoted:
                 value = x.group(5)
                 value_start = x.start(5)
                 value_end = x.end(5)
-            obfuscated_value = self.__obfuscate_value(property_name, value)
+            if not quoted and value == "null":
+                obfuscated_value = value
+            else:
+                obfuscated_value = self.__obfuscate_value(property_name, value)
+            if not quoted and obfuscated_value != value:
+                obfuscated_value = '"' + obfuscated_value + '"'
             s_obfuscate += body[index:value_start] + obfuscated_value
             index = value_end
         return s_obfuscate + body[index:]

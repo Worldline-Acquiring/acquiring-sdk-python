@@ -21,7 +21,7 @@ def test_collector():
 
 setup(
     name="acquiring-sdk-python",
-    version="4.1.0",
+    version="4.2.0",
     author="Worldline Acquiring",
     author_email="github.acquiring@worldline.com",
     description="SDK to communicate with the Worldline Acquiring platform using the Worldline Acquiring API",
@@ -59,7 +59,8 @@ setup(
     python_requires=">= 3.11",
     install_requires=[
         "requests >= 2.32.4",
-        "requests-toolbelt >= 1.0.0"
+        "requests-toolbelt >= 1.0.0",
+        "httpx >= 0.26.0, < 1.0"
     ],
     # test_suite="tests/run_unit_tests"   # enables command 'pip acquiring-sdk-python test', which runs unit tests)
 

@@ -27,8 +27,8 @@ def obfuscate_all_but_first(count: int) -> ObfuscationRule:
         if not value:
             return value
         length = len(value)
-        if length < count:
-            return value
+        if length <= count:
+            return '*' * length
         end = '*' * (length - count)
         return value[:count] + end
     return obfuscate_value
@@ -43,8 +43,8 @@ def obfuscate_all_but_last(count: int) -> ObfuscationRule:
         if not value:
             return value
         length = len(value)
-        if length < count:
-            return value
+        if length <= count:
+            return '*' * length
         start = '*' * (length - count)
         return start + value[-count:]
     return obfuscate_value

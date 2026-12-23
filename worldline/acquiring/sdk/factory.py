@@ -1,5 +1,6 @@
 from configparser import ConfigParser
-from typing import Optional, Union
+from ssl import SSLContext
+from typing import Optional, TYPE_CHECKING, Union
 
 from .client import Client
 from .communicator import Communicator
@@ -13,6 +14,13 @@ from worldline.acquiring.sdk.communication.default_connection import DefaultConn
 from worldline.acquiring.sdk.communication.metadata_provider import MetadataProvider
 from worldline.acquiring.sdk.json.default_marshaller import DefaultMarshaller
 from worldline.acquiring.sdk.json.marshaller import Marshaller
+
+if TYPE_CHECKING:
+    # Only imported for the type hints, so that importing this module does not load the aio package and httpx.
+    from .aio.async_client import AsyncClient
+    from .aio.async_communicator import AsyncCommunicator
+    from .aio.authentication.async_authenticator import AsyncAuthenticator
+    from .aio.communication.async_connection import AsyncConnection
 
 
 class Factory(object):
@@ -122,3 +130,106 @@ class Factory(object):
                                                              authenticator=authenticator,
                                                              marshaller=marshaller)
         return Client(communicator)
+
+    @staticmethod
+    def create_async_communicator_from_configuration(communicator_configuration: CommunicatorConfiguration,
+                                                     metadata_provider: Optional[MetadataProvider] = None,
+                                                     connection: Optional['AsyncConnection'] = None,
+                                                     authenticator: Optional['AsyncAuthenticator'] = None,
+                                                     marshaller: Optional[Marshaller] = None) -> 'AsyncCommunicator':
+        """
+        Creates an AsyncCommunicator based on the configuration stored in the CommunicatorConfiguration argument.
+        """
+        # The aio package, and httpx with it, is only imported when it is used
+        from .aio.async_communicator import AsyncCommunicator
+        from .aio.communication.async_default_connection import AsyncDefaultConnection
+
+        if metadata_provider is None:
+            metadata_provider = MetadataProvider(integrator=communicator_configuration.integrator,
+                                                 shopping_cart_extension=communicator_configuration.shopping_cart_extension)
+        if connection is None:
+            connection = AsyncDefaultConnection(communicator_configuration.connect_timeout,
+                                                communicator_configuration.socket_timeout,
+                                                communicator_configuration.max_connections,
+                                                communicator_configuration.proxy_configuration)
+        if authenticator is None:
+            # the request of the access token must trust the same servers as the connection
+            ssl_context = connection.ssl_context if isinstance(connection, AsyncDefaultConnection) else None
+            authenticator = Factory.__get_async_authenticator(communicator_configuration, ssl_context)
+        if marshaller is None:
+            marshaller = DefaultMarshaller.instance()
+        return AsyncCommunicator(api_endpoint=communicator_configuration.api_endpoint,
+                                 metadata_provider=metadata_provider,
+                                 connection=connection,
+                                 authenticator=authenticator,
+                                 marshaller=marshaller)
+
+    @staticmethod
+    def __get_async_authenticator(communicator_configuration: CommunicatorConfiguration,
+                                  ssl_context: Optional[SSLContext] = None) -> 'AsyncAuthenticator':
+        from .aio.authentication.async_oauth2_authenticator import AsyncOAuth2Authenticator
+
+        if communicator_configuration.authorization_type == AuthorizationType.OAUTH2:
+            return AsyncOAuth2Authenticator(communicator_configuration, ssl_context=ssl_context)
+        raise RuntimeError("Unknown authorizationType " + communicator_configuration.authorization_type)
+
+    @staticmethod
+    def create_async_communicator_from_file(configuration_file_name: Union[str, bytes], authorization_id: str, authorization_secret: str,
+                                            metadata_provider: Optional[MetadataProvider] = None,
+                                            connection: Optional['AsyncConnection'] = None,
+                                            authenticator: Optional['AsyncAuthenticator'] = None,
+                                            marshaller: Optional[Marshaller] = None) -> 'AsyncCommunicator':
+        """
+        Creates an AsyncCommunicator based on the configuration values in configuration_file_name, authorization_id and authorization_secret.
+        """
+        configuration = Factory.create_configuration(configuration_file_name, authorization_id, authorization_secret)
+        return Factory.create_async_communicator_from_configuration(configuration,
+                                                                    metadata_provider=metadata_provider,
+                                                                    connection=connection,
+                                                                    authenticator=authenticator,
+                                                                    marshaller=marshaller)
+
+    @staticmethod
+    def create_async_client_from_configuration(communicator_configuration: CommunicatorConfiguration,
+                                               metadata_provider: Optional[MetadataProvider] = None,
+                                               connection: Optional['AsyncConnection'] = None,
+                                               authenticator: Optional['AsyncAuthenticator'] = None,
+                                               marshaller: Optional[Marshaller] = None) -> 'AsyncClient':
+        """
+        Create an AsyncClient based on the configuration stored in the CommunicatorConfiguration argument.
+        """
+        from .aio.async_client import AsyncClient
+
+        communicator = Factory.create_async_communicator_from_configuration(communicator_configuration,
+                                                                            metadata_provider=metadata_provider,
+                                                                            connection=connection,
+                                                                            authenticator=authenticator,
+                                                                            marshaller=marshaller)
+        return AsyncClient(communicator)
+
+    @staticmethod
+    def create_async_client_from_communicator(communicator: 'AsyncCommunicator') -> 'AsyncClient':
+        """
+        Create an AsyncClient based on the settings stored in the AsyncCommunicator argument.
+        """
+        from .aio.async_client import AsyncClient
+
+        return AsyncClient(communicator)
+
+    @staticmethod
+    def create_async_client_from_file(configuration_file_name: Union[str, bytes], authorization_id: str, authorization_secret: str,
+                                      metadata_provider: Optional[MetadataProvider] = None,
+                                      connection: Optional['AsyncConnection'] = None,
+                                      authenticator: Optional['AsyncAuthenticator'] = None,
+                                      marshaller: Optional[Marshaller] = None) -> 'AsyncClient':
+        """
+        Creates an AsyncClient based on the configuration values in configuration_file_name, authorization_id and authorization_secret.
+        """
+        from .aio.async_client import AsyncClient
+
+        communicator = Factory.create_async_communicator_from_file(configuration_file_name, authorization_id, authorization_secret,
+                                                                   metadata_provider=metadata_provider,
+                                                                   connection=connection,
+                                                                   authenticator=authenticator,
+                                                                   marshaller=marshaller)
+        return AsyncClient(communicator)
